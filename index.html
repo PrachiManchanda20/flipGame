@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -58,4 +59,62 @@
 
     <script src="style.js"></script>
 </body>
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Flip Game</title>
+</head>
+<body>
+    <section id="mainSection">
+        <div id="topBar">
+            <div id="move" class="hBar"><span class="headin">Move: </span><span id="moveVal"></span></div>
+            <div id="time" class="hBar"><span class="headin">Time: </span><span id="timeVal"></span></div>
+            <div id="restart" class="hBar"><span class="headin">Best Time: </span><span id="bestTime"></span></div>
+            <div id="history" class="hBar">History</div>
+        </div>
+        <div id="historyDiv" style="display: none;"></div>
+        <div id="winning" style="display: none;">
+            <div id="totalTime">Time:<span id="winningTime"></span></div>
+            <div id="noOfMoves">Total Moves: <span id="winningMoves"></span></div>
+            <div id="scoresGiven">Score:<span id="scores"></span></div>
+            <button id="reset">Restart</button>
+        </div>
+        <div id="board" style="display: block;">
+            <div id="row1">
+            <div class="box" id="1" ><span class="divs"></span></div>
+            <div class="box" id="2"><span class="divs"></span></div>
+            <div class="box" id="3"><span class="divs"></span></div>
+            <div class="box" id="4"><span class="divs"></span></div>
+            </div >
+
+            <div id="row2">
+            <div class="box" id="5"><span class="divs"></span></div>
+            <div class="box" id="6"><span class="divs"></span></div>
+            <div class="box" id="7"><span class="divs"></span></div>
+            <div class="box" id="8"><span class="divs"></span></div>
+            </div>
+
+            <div id="row3">
+            <div class="box" id="9"><span class="divs" ></span></div>
+            <div class="box" id="10"><span class="divs"></span></div>
+            <div class="box" id="11"><span class="divs"></span></div>
+            <div class="box" id="12"><span class="divs"></span></div>
+            </div>
+
+            <div id="row4">
+            <div class="box" id="13"><span class="divs"></span></div>
+            <div class="box" id="14"><span class="divs"></span></div>
+            <div class="box" id="15"><span class="divs"></span></div>
+            <div class="box" id="16"><span class="divs"></span></div>
+            </div>
+        </div>
+        
+    </section>
+    <script src="index.js"></script>
+</body>
+>>>>>>> 21beea006312581afdb45c64d595598dc6b92543
 </html>

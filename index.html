@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Flip Flop</title>
+</head>
+<body>
+     <section id="mainSection">
+        <div id="topBar">
+            <div id="move" class="tBar"><span class="headin">Move: </span><span id="moveVal"></span></div>
+            <div id="time" class="tBar"><span class="headin">Time: </span><span id="timeVal"></span></div>
+            <div id="restart" class="tBar"><span class="headin">Best Time: </span><span id="bestTime"></span></div>
+            <div id="history" class="tBar">History</div>
+            <div id="reset" class="tBar"><button id="refresh">Reset</button></div>
+        </div>
+        <div id="historyDiv">
+
+        </div>
+
+        <div id="winning" style="display: none;">
+            <div id="totalTime">Time:<span id="winningTime"></span></div>
+            <div id="noOfMoves">Total Moves: <span id="winningMoves"></span></div>
+            <div id="scoresGiven">Score:<span id="scores"></span></div>
+            <button id="Re">Restart</button>
+        </div>
+        
+        <div id="board">
+            <!-- <div id="row1"> -->
+            <div class="box" id="1" ><span class="divs"></span></div>
+            <div class="box" id="2"><span class="divs"></span></div>
+            <div class="box" id="3"><span class="divs"></span></div>
+            <div class="box" id="4"><span class="divs"></span></div>
+            <!-- </div> -->
+
+            <!-- <div id="row2"> -->
+            <div class="box" id="5"><span class="divs"></span></div>
+            <div class="box" id="6"><span class="divs"></span></div>
+            <div class="box" id="7"><span class="divs"></span></div>
+            <div class="box" id="8"><span class="divs"></span></div>
+            <!-- </div> -->
+
+            <!-- <div id="row3"> -->
+            <div class="box" id="9"><span class="divs" ></span></div>
+            <div class="box" id="10"><span class="divs"></span></div>
+            <div class="box" id="11"><span class="divs"></span></div>
+            <div class="box" id="12"><span class="divs"></span></div>
+            <!-- </div> -->
+
+            <!-- <div id="row4"> -->
+            <div class="box" id="13"><span class="divs"></span></div>
+            <div class="box" id="14"><span class="divs"></span></div>
+            <div class="box" id="15"><span class="divs"></span></div>
+            <div class="box" id="16"><span class="divs"></span></div>
+            <!-- </div> -->
+        </div>
+
+    <script src="style.js"></script>
+</body>
+</html>

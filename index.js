@@ -32,14 +32,14 @@ let bestMove = 0;
 
 let arr = getHistoryFromLocalStorage();
 
-/* ---------- start ---------- */
+
 timeVal.textContent = "00:00:00";
 moveVal.textContent = 0;
 shuffle();
 updateBest();
 renderHistory();
 
-/* ---------- helpers ---------- */
+
 function formatTime(s) {
     let h = Math.floor(s / 3600);
     let m = Math.floor((s % 3600) / 60);
@@ -52,7 +52,6 @@ function timeToSeconds(t) {
     return p[0] * 3600 + p[1] * 60 + p[2];
 }
 
-// finds the best time and the lowest moves from ALL saved records
 function updateBest() {
     bestSeconds = 0;
     bestMove = 0;
@@ -94,30 +93,25 @@ function getHistoryFromLocalStorage() {
     return JSON.parse(data);
 }
 
-/* ---------- clicks ---------- */
 mainSection.addEventListener("click", (e) => {
 
-    // close history
     if (e.target.closest("#closeHistory")) {
         historyDiv.style.display = "none";
         board.style.display = "flex";
         return;
     }
 
-    // open history
     if (e.target.closest("#history")) {
         historyDiv.style.display = "block";
         board.style.display = "none";
         return;
     }
 
-    // reset / restart
     if (e.target.closest("#reset")) {
         restartGame();
         return;
     }
 
-    // wait while 2 wrong cards are being hidden
     if (checking) {
         return;
     }
@@ -129,7 +123,6 @@ mainSection.addEventListener("click", (e) => {
 
     let span = box.querySelector("span");
 
-    // ignore cards that are already open (same card twice, or matched)
     if (span.classList.contains("flipp")) {
         return;
     }
@@ -137,19 +130,16 @@ mainSection.addEventListener("click", (e) => {
     span.textContent = symbol[box.id - 1];
     span.classList.add("flipp");
 
-    // start the timer on the very first card
     if (!timerStart) {
         timerStart = true;
         timerStartFun();
     }
 
-    // first card of the pair: just remember it
     if (first === null) {
         first = span;
         return;
     }
 
-    // second card of the pair: ONE move is counted here
     second = span;
     moveValue++;
     moveVal.textContent = moveValue;
@@ -176,7 +166,6 @@ mainSection.addEventListener("click", (e) => {
     }
 });
 
-/* ---------- timer ---------- */
 function timerStartFun() {
     clearInterval(timerId);
     timerId = setInterval(() => {
@@ -190,14 +179,12 @@ function stopTimer() {
     timerStart = false;
 }
 
-/* ---------- win ---------- */
 function winn() {
     stopTimer();
-
+    board.style.display = "none";
     totalWins++;
     localStorage.setItem("totalWins", totalWins);
 
-    // score
     if (totalSeconds < 30 && moveValue <= 10) {
         score = 5;
     } else if (totalSeconds < 60) {
@@ -206,13 +193,11 @@ function winn() {
         score = 2;
     }
 
-    // fill the winning card
     winningTime.textContent = formatTime(totalSeconds);
     winningMoves.textContent = moveValue;
     scoresEl.textContent = score;
     winning.style.display = "block";
 
-    // save this game
     let obj = {
         moves: moveValue,
         score: score,
@@ -223,12 +208,10 @@ function winn() {
     arr.push(obj);
     storeDataInLS(arr);
 
-    // best values come from ALL records, then redraw the history
     updateBest();
     renderHistory();
 }
 
-/* ---------- restart ---------- */
 function restartGame() {
     stopTimer();
     totalSeconds = 0;
@@ -252,7 +235,6 @@ function restartGame() {
     });
 }
 
-/* ---------- history ---------- */
 function renderHistory() {
     historyDiv.querySelectorAll(".historyD").forEach((d) => d.remove());
     arr.forEach((r) => historyBoxDisplay(r));

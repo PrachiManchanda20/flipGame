@@ -1,105 +1,125 @@
-let mainSection = document.getElementById("mainSection");
-let board = document.getElementById("board");
+const mainSection = document.getElementById("mainSection");
+const board = document.getElementById("board");
+const winning = document.getElementById("winning");
+const historyDiv = document.getElementById("historyDiv");
 
-let winning = document.getElementById("winning");
+const timeVal = document.getElementById("timeVal");
+const moveVal = document.getElementById("moveVal");
+const bestTime = document.getElementById("bestTime");
+const bestMoveVal = document.getElementById("bestMoveVal");
 
-let resettingArr = [];
-
-let checking = false;
-
-let timeVal = document.getElementById("timeVal");
-timeVal.textContent = "00:00:00";
-let history = document.getElementById("history");
-let historyDiv = document.getElementById("historyDiv");
-
-let totalWins = Number(localStorage.getItem("totalWins")) || 0;
-
-let timerStart = false;
-let hr = 0;
-let min = 0;
-let sec = 0;
+const winningTime = document.getElementById("winningTime");
+const winningMoves = document.getElementById("winningMoves");
+const scoresEl = document.getElementById("scores");
 
 let symbol = ["+", "-", "*", "%", "/", "!", "@", "^", "+", "-", "*", "%", "/", "!", "@", "^"];
 
+let first = null;
+let second = null;
+let checking = false;
 
-let isFlipped = false;
-
-let bestMove = 0;
-let isPlay = false;
-
-let timerId;
-let move = document.getElementById("move");
 let moveValue = 0;
-let moveVal = document.getElementById("moveVal");
-let bestTime = document.getElementById("bestTime");
-console.log(bestTime);
-
-let timeBest = 0;
-console.log(timeBest);
 let matchedPairs = 0;
-let timerOnTheWin = 0;
-
-let totalTime = document.getElementById("totalTime");
-
-let noOfMoves = document.getElementById("noOfMoves");
-let reset = document.getElementById("reset");
-
 let score = 0;
 
-let arr;
-arr = getHistoryFromLocalStorage();
-createHistory(arr);
+let totalSeconds = 0;
+let timerId = null;
+let timerStart = false;
 
+let totalWins = Number(localStorage.getItem("totalWins")) || 0;
+let bestSeconds = 0;
+let bestMove = 0;
 
-function storeDataInLS(arr) {
-    localStorage.setItem("History", JSON.stringify(arr));
+let arr = getHistoryFromLocalStorage();
+
+/* ---------- start ---------- */
+timeVal.textContent = "00:00:00";
+moveVal.textContent = 0;
+shuffle();
+updateBest();
+renderHistory();
+
+/* ---------- helpers ---------- */
+function formatTime(s) {
+    let h = Math.floor(s / 3600);
+    let m = Math.floor((s % 3600) / 60);
+    let sc = s % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sc).padStart(2, "0")}`;
 }
-function createHistory(arr) {
-    arr.forEach(element => {
-        console.log(element);
-        historyBoxDisplay(element);
+
+function timeToSeconds(t) {
+    let p = String(t).split(":").map(Number);
+    return p[0] * 3600 + p[1] * 60 + p[2];
+}
+
+// finds the best time and the lowest moves from ALL saved records
+function updateBest() {
+    bestSeconds = 0;
+    bestMove = 0;
+
+    arr.forEach((r) => {
+        let s = timeToSeconds(r.time);
+        if (!isNaN(s) && s > 0 && (bestSeconds === 0 || s < bestSeconds)) {
+            bestSeconds = s;
+        }
+        if (r.moves > 0 && (bestMove === 0 || r.moves < bestMove)) {
+            bestMove = r.moves;
+        }
     });
-}
-function getHistoryFromLocalStorage() {
-    let data = localStorage.getItem("History");
-    if (!data) {
-        return [];
+
+    bestTime.textContent = bestSeconds ? formatTime(bestSeconds) : "";
+    if (bestMoveVal) {
+        bestMoveVal.textContent = bestMove ? bestMove : "";
     }
-
-    return JSON.parse(data);
-
-    // return data;
 }
-
 
 function shuffle() {
-    for (let i = symbol.length - 1; i >= 0; i--) {
+    for (let i = symbol.length - 1; i > 0; i--) {
         let j = Math.floor(Math.random() * (i + 1));
         let t = symbol[i];
         symbol[i] = symbol[j];
         symbol[j] = t;
     }
 }
-shuffle();
 
-let first = null;
-let second = null;
+function storeDataInLS(data) {
+    localStorage.setItem("History", JSON.stringify(data));
+}
 
+function getHistoryFromLocalStorage() {
+    let data = localStorage.getItem("History");
+    if (!data) {
+        return [];
+    }
+    return JSON.parse(data);
+}
+
+/* ---------- clicks ---------- */
 mainSection.addEventListener("click", (e) => {
 
-    if (checking) {
+    // close history
+    if (e.target.closest("#closeHistory")) {
+        historyDiv.style.display = "none";
+        board.style.display = "flex";
         return;
     }
-    if (e.target.closest("#reset")) {
-        console.log("onreset");
-        restartGame();
-        timerStartFun();
-        // timerStart=false;
-    }
+
+    // open history
     if (e.target.closest("#history")) {
         historyDiv.style.display = "block";
         board.style.display = "none";
-        showHistory();
+        return;
+    }
+
+    // reset / restart
+    if (e.target.closest("#reset")) {
+        restartGame();
+        return;
+    }
+
+    // wait while 2 wrong cards are being hidden
+    if (checking) {
+        return;
     }
 
     let box = e.target.closest(".box");
@@ -107,267 +127,149 @@ mainSection.addEventListener("click", (e) => {
         return;
     }
 
-    console.log(box);
-    let id = box.id;
-    let value = symbol[id - 1];
-
-    console.log(box);
-    console.log("box children", box.children[0]);
     let span = box.querySelector("span");
-    span.textContent = value;
 
-    console.log(span);
-    if (first == null) {
-        first = box.children[0];
-        console.log(first, "i");
-        first.classList.toggle("flipp");
-    }
-    else if (second == null) {
-        console.log(second);
-        second = box.children[0];
-        console.log("h", second);
-        checking = true;
-        second.classList.toggle("flipp");
-        moveValue++;
-            moveVal.textContent = moveValue;
-    }
-    if (first != null && second != null) {
-
-
-
-        if (first.textContent == second.textContent) {
-            
-            // moveValue++;
-            // moveVal.textContent = moveValue;
-
-            first.style.pointerEvents = "none";
-            second.style.pointerEvents = "none";
-
-            // box.classList.toggle("flipp");
-            // second.classList.toggle("flipp");p
-
-            checking = false;
-            // if(first.style.pointerEvents == "none" && second.style.pointerEvents == "none")
-            matchedPairs += 1;
-
-            first = null;
-            second = null;
-
-            if (matchedPairs >= 8) {
-                let winning = document.getElementById("winning");
-                winning.style.display = "block";
-
-
-                totalWins++;
-                localStorage.setItem("totalWins", totalWins);
-                winn();
-                return;
-            }
-            
-            // resettingArr.push(first);
-            // resettingArr.push(second);
-        }
-        else {
-            setTimeout(() => {
-                first.textContent = "";
-                second.textContent = "";
-
-                first.classList.toggle("divs");
-                second.classList.toggle("divs");
-
-         first.classList.toggle("flipp");
-                second.classList.toggle("flipp");
-
-                
-               
-                console.log("yes");
-                moveValue++;
-                moveVal.textContent = moveValue;
-               
-                first = null;
-                second = null;
-                 checking = false;
-            }, 1000);
-
-        }
+    // ignore cards that are already open (same card twice, or matched)
+    if (span.classList.contains("flipp")) {
+        return;
     }
 
+    span.textContent = symbol[box.id - 1];
+    span.classList.add("flipp");
 
-    if (e.target.closest("#board") && !timerStart) {
+    // start the timer on the very first card
+    if (!timerStart) {
         timerStart = true;
         timerStartFun();
-
     }
 
-})
-let randomNoArray = [0];
+    // first card of the pair: just remember it
+    if (first === null) {
+        first = span;
+        return;
+    }
 
+    // second card of the pair: ONE move is counted here
+    second = span;
+    moveValue++;
+    moveVal.textContent = moveValue;
+
+    if (first.textContent === second.textContent) {
+        matchedPairs++;
+        first = null;
+        second = null;
+
+        if (matchedPairs === 8) {
+            winn();
+        }
+    } else {
+        checking = true;
+        setTimeout(() => {
+            first.textContent = "";
+            second.textContent = "";
+            first.classList.remove("flipp");
+            second.classList.remove("flipp");
+            first = null;
+            second = null;
+            checking = false;
+        }, 1000);
+    }
+});
+
+/* ---------- timer ---------- */
 function timerStartFun() {
+    clearInterval(timerId);
     timerId = setInterval(() => {
-        if (sec < 60) {
-            sec++;
-        }
-        else if (sec >= 60) {
-            sec = 0;
-            min++;
-        }
-        else if (min >= 60) {
-            sec = 0;
-            min = 0;
-            hr++;
-        }
-        timeVal.textContent = `${hr}:${min}:${sec}`;
+        totalSeconds++;
+        timeVal.textContent = formatTime(totalSeconds);
     }, 1000);
-
 }
-
-let randomSymbolsSelected = [0];
-let idOfArraySelected = [0];
 
 function stopTimer() {
     clearInterval(timerId);
     timerStart = false;
-    timerOnTheWin = `${hr}:${min}:${sec}`;
-    timeVal.textContent = `00:00:00`;
 }
+
+/* ---------- win ---------- */
 function winn() {
     stopTimer();
 
-    let winningDiv = document.getElementById("winning");
+    totalWins++;
+    localStorage.setItem("totalWins", totalWins);
 
-    let scores = document.getElementById("scores");
-
-    winningDiv.style.display = "block";
-    // historyDiv.style.display="none";
-
-    totalTime.children[0].textContent = timerOnTheWin;
-
-    noOfMoves.children[0].textContent = moveValue;
-
-    if (sec < 30 && moveValue <= 10) {
+    // score
+    if (totalSeconds < 30 && moveValue <= 10) {
         score = 5;
-
-    }
-    else if (sec > 30 && sec < 60 && moveValue > 10) {
+    } else if (totalSeconds < 60) {
         score = 3;
-    }
-    else if (min >= 1 && sec < 60 && moveValue > 10) {
+    } else {
         score = 2;
     }
-    if (timeBest == 0) {
-        bestTime.textContent = `${hr}:${min}:${sec}`;
-    }
-    else {
-        if (timeBest < timeVal.textContent) {
-            console.log(timeBest);
-            // timeBest=;
-            bestTime.textContent = timeBest;
-        }
-        else {
-            timeBest = timeVal.textContent;
-            bestTime.textContent = `${hr}:${min}:${sec}`;
-        }
-    }
 
-    if (bestMove == 0 || moveValue < bestMove) {
-        bestMove = moveValue;
-    }
-    // else {
-    if (bestMove > moveValue) {
-        bestMove = moveValue;
-    }
-    // else {
-    //     bestMove = bestMove;
-    // }
-    // }
+    // fill the winning card
+    winningTime.textContent = formatTime(totalSeconds);
+    winningMoves.textContent = moveValue;
+    scoresEl.textContent = score;
+    winning.style.display = "block";
 
-    noOfMoves = moveValue;
-    scores.textContent = score;
-
+    // save this game
     let obj = {
         moves: moveValue,
         score: score,
-        time: timerOnTheWin,
+        time: formatTime(totalSeconds),
         date: new Date().toLocaleDateString(),
         totalWins: totalWins,
-        bestMove: bestMove,
-        bestTime: timeBest,
-
-    }
+    };
     arr.push(obj);
     storeDataInLS(arr);
-    //try
-    console.log(obj);
-    historyBoxDisplay(obj);
-    timerStart = false;
 
-    isPlay = true;
-
+    // best values come from ALL records, then redraw the history
+    updateBest();
+    renderHistory();
 }
+
+/* ---------- restart ---------- */
 function restartGame() {
-    console.log("restarted");
+    stopTimer();
+    totalSeconds = 0;
+    timeVal.textContent = "00:00:00";
+
     moveValue = 0;
     moveVal.textContent = 0;
 
-    hr = 0;
-    min = 0;
-    sec = 0;
+    matchedPairs = 0;
+    first = null;
+    second = null;
+    checking = false;
 
-    clearInterval(timerId);
-    timeVal.textContent = `00:00:00`;
+    winning.style.display = "none";
+    shuffle();
 
-
-
-    timerStart = false;
-
-    // timerStartFun();
-    // storeDataInLS(arr);
-
-    for (let i = 1; i < 17; i++) {
-        let id = document.getElementById(`${i}`);
-
-        id.style.pointerEvents = "auto";
-        console.log(id.children[0].textContent);
-        id.children[0].textContent = "";
-    }
-
+    let spans = document.querySelectorAll(".box span");
+    spans.forEach((s) => {
+        s.textContent = "";
+        s.classList.remove("flipp");
+    });
 }
 
-function showHistory(element) {
-    console.log("historyy");
-
-    console.log(element);
-    // let winningDiv = document.getElementById("winning");
-    // winningDiv.style.display = "block";
-    historyDiv.style.display = "block";
+/* ---------- history ---------- */
+function renderHistory() {
+    historyDiv.querySelectorAll(".historyD").forEach((d) => d.remove());
+    arr.forEach((r) => historyBoxDisplay(r));
 }
+
 function historyBoxDisplay(element) {
-
-    // let winningDiv = document.getElementById("winning");
-    // winningDiv.style.display = "block";
-
-    console.log(element);
-
     let createDiv = document.createElement("div");
     createDiv.classList.add("historyD");
 
     createDiv.innerHTML = `
-    <div class="historyApp">moves: ${element.moves}</div>
-    <div class="historyApp">time: ${element.time}</div>
-    <div class="historyApp">time: ${element.score}</div>
-    <div class="historyApp">Total Games Played: ${element.totalWins}</div>
-    <div class="historyApp">Best Move: ${element.bestMove}</div>
-    <div class="historyApp">Best Time: ${element.bestTime}</div>
-    <div class="historyApp">Best Time: ${element.date}</div>
-    `
+    <div class="historyApp">Moves: ${element.moves}</div>
+    <div class="historyApp">Time: ${element.time}</div>
+    <div class="historyApp">Score: ${element.score}</div>
+    <div class="historyApp">Total Wins: ${element.totalWins}</div>
+    <div class="historyApp">Best Move: ${bestMove}</div>
+    <div class="historyApp">Best Time: ${formatTime(bestSeconds)}</div>
+    <div class="historyApp">Date: ${element.date}</div>
+    `;
     historyDiv.appendChild(createDiv);
 }
-
-// changeTheValueOnReset(){
-//     if(1){
-
-//     }
-// }
-// for(let i=0;i<resettingArr.length;i++){
-// console.log("resettingArr",i);
-// }

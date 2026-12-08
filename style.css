@@ -1,0 +1,126 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #EAE7DD;        
+    color: #323232;             
+    font-family: Arial, sans-serif;
+}
+
+#mainSection {
+    width: 760px;
+    margin: 47px auto;          
+    text-align: center;
+}
+
+#topBar {
+    display: flex;             
+    margin-bottom: 25px;
+}
+
+.hBar {
+    flex: 1;                    
+    white-space: nowrap;        
+    background: #323232;
+    color: #EAE7DD;
+    padding: 12px 8px;
+    margin: 0 5px;             
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.headin {
+    font-weight: bold;
+}
+
+#board {
+    display: flex;
+    flex-direction: column;     
+    align-items: center;
+}
+
+#row1, #row2, #row3, #row4 {
+    display: flex;             
+}
+
+.box {
+    width: 115px;
+    height: 115px;
+    margin: 13px;                
+    background: #323232;        
+    border-radius: 10px;
+    overflow: hidden;
+    margin-left: 52px;
+}
+
+.box span {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    font-weight: bold;
+    color: #323232;
+}
+
+.flipp {
+    background: #EAE7DD;        
+    border: 4px solid #323232;
+    border-radius: 10px;
+}
+
+#winning {
+    background: #323232;
+    color: #EAE7DD;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    font-size: 20px;
+    line-height: 1.8;
+}
+
+button {
+    background: #EAE7DD;
+    color: #323232;
+    border: none;
+    padding: 10px 24px;
+    margin-top: 10px;
+    border-radius: 8px;
+    font-size: 18px;
+}
+
+#historyDiv {
+    position: relative;         
+    padding-top: 40px;
+    text-align: left;
+}
+
+#closeHistory {
+    position: fixed; 
+    top: 45px;
+    right: 20vw;
+    font-size: 36px;
+    color: #323232;          
+}
+
+#closeHistory:hover{
+    color: #3c3c3c;
+}
+
+.historyD {
+    background: #323232;
+    color: #EAE7DD;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.historyApp {
+    font-size: 16px;
+    padding: 2px 0;
+}
